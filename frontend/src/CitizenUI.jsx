@@ -29,9 +29,15 @@ export function InfoTip({ label, text, example }) {
   function locate() {
     const box = anchor.current?.getBoundingClientRect();
     if (!box) return;
-    const width = Math.min(288, window.innerWidth - 32);
-    const top = Math.max(16, Math.min(box.bottom + 9, window.innerHeight - 230));
-    setPosition({ left: Math.max(16, Math.min(box.left, window.innerWidth - width - 16)), top, width, maxHeight: window.innerHeight - top - 16 });
+    const view = window.visualViewport;
+    const x = view?.offsetLeft ?? 0;
+    const y = view?.offsetTop ?? 0;
+    const available = (view?.width ?? window.innerWidth) - 32;
+    const height = (view?.height ?? window.innerHeight) - 32;
+    const width = Math.min(288, available);
+    const top = Math.max(y + 16, Math.min(box.bottom + 9, y + height - 214));
+    const left = Math.max(x + 16, Math.min(box.left, x + available + 16 - width));
+    setPosition({ left, top, width, maxHeight: y + height + 16 - top });
   }
   function show() { clearTimeout(timer.current); locate(); setOpen(true); }
   function hide() { timer.current = setTimeout(() => { if (!hovered.current && document.activeElement !== anchor.current) setOpen(false); }, 100); }
@@ -41,11 +47,15 @@ export function InfoTip({ label, text, example }) {
     function outside(event) { if (!event.target.closest?.('[data-citizen-help]')) setOpen(false); }
     window.addEventListener('scroll', locate, true);
     window.addEventListener('resize', locate);
+    window.visualViewport?.addEventListener('resize', locate);
+    window.visualViewport?.addEventListener('scroll', locate);
     document.addEventListener('keydown', escape);
     document.addEventListener('pointerdown', outside);
     return () => {
       window.removeEventListener('scroll', locate, true);
       window.removeEventListener('resize', locate);
+      window.visualViewport?.removeEventListener('resize', locate);
+      window.visualViewport?.removeEventListener('scroll', locate);
       document.removeEventListener('keydown', escape);
       document.removeEventListener('pointerdown', outside);
     };

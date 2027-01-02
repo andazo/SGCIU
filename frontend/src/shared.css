@@ -30,6 +30,7 @@ p, dd, li, button { overflow-wrap: anywhere; }
 
 .skipLink { position: fixed; top: -100px; left: 16px; z-index: 100; background: white; color: var(--municipal-ink); padding: 12px; }
 
+.skipLink:not(:focus) { clip-path: inset(50%); }
 .skipLink:focus { top: 12px; }
 
 * {
@@ -38,7 +39,7 @@ p, dd, li, button { overflow-wrap: anywhere; }
 
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
   min-height: 100vh;
   background: var(--municipal-page-wash), var(--municipal-page);
 }
@@ -168,4 +169,34 @@ button, .primaryButton, .secondaryButton, .ghostButton { border-radius: 12px; mi
 @media (prefers-reduced-motion: no-preference) {
   button, input, textarea, select { transition: background-color .18s, border-color .18s, box-shadow .18s; }
   button:active:not(:disabled) { opacity: .8; }
+}
+
+/* Keep content readable when a phone rotates or the on-screen keyboard opens. */
+:root {
+  --visible-height: 100vh;
+  --visible-height: 100dvh;
+  --chat-height: clamp(7rem, calc(var(--visible-height) * .45), 32rem);
+  --input-height: clamp(3rem, calc(var(--visible-height) * .26), 13rem);
+}
+html { scroll-padding-block: 12px; }
+
+.field, .field > *, fieldset, input, textarea, select { min-width: 0; }
+:where(h1, h2, h3, h4, summary, strong, label, dt, th, td) { overflow-wrap: anywhere; }
+:where(input, textarea, select) { scroll-margin-block: 12px; }
+input:not([type=checkbox], [type=radio]), select, textarea { font-size: max(1rem, 16px); }
+:where(button, summary, a, label) { -webkit-tap-highlight-color: #12644321; }
+:is(.adminShell, .citizenPortal) textarea.messageInput {
+  resize: none;
+  min-height: 48px;
+  max-height: var(--input-height);
+  overflow-y: auto;
+  line-height: 1.45;
+  scroll-margin-bottom: min(5rem, 18dvh);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

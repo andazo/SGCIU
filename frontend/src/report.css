@@ -76,8 +76,11 @@
   max-height: 100%;
   width: 69%;
   z-index: -1;
-  background: url("../branding/san-joaquin-ilustrado.webp") right 53% / 100% auto no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 42%), linear-gradient(transparent, #000 12%);
+  background: url("../branding/san-joaquin-ilustrado.webp") right 53% / 100%
+    auto no-repeat;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 42%),
+    linear-gradient(transparent, #000 12%);
   mask-composite: intersect;
 }
 .started .landscape::before {
@@ -279,7 +282,7 @@
   height: 48px;
 }
 .citizenPortal .manualFieldGrid {
-  grid-template-columns: 1fr 1.35fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
 }
 .citizenField:has(#manual-occurred) {
   grid-column: 1/-1;
@@ -467,5 +470,284 @@
   }
   .citizenPortal .isConversation .composeActions {
     gap: 8px;
+  }
+}
+
+/* Scale the conversation independently of the rest of the form. */
+.citizenPortal .citizenTranscript {
+  max-height: var(--chat-height);
+  min-height: min(9rem, var(--chat-height));
+  grid-template-columns: minmax(0, 1fr);
+  overscroll-behavior-y: auto;
+}
+.citizenPortal .citizenCompose .messageInput {
+  resize: none;
+  min-height: min(76px, var(--input-height));
+  max-height: var(--input-height);
+}
+.citizenPortal .messageIdentity {
+  flex-wrap: wrap;
+}
+.citizenPortal .analysisMotion {
+  height: clamp(18px, 4dvh, 28px);
+}
+.citizenPortal .analysisMotion span {
+  max-height: 75%;
+}
+.citizenPortal .summaryUnsent {
+  white-space: normal;
+}
+.citizenPortal .manualFieldGrid textarea {
+  min-height: clamp(7rem, 24dvh, 12rem);
+}
+.citizenPortal .citizenFooter {
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.citizenPortal .reportMode .ghostButton {
+  color: var(--municipal-green);
+}
+.citizenPortal .manualSwitch {
+  justify-content: center;
+}
+.citizenPortal .composeActions {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.steps li span {
+  flex-shrink: 0;
+}
+.landscape h1 {
+  max-width: 54%;
+}
+@media (max-width: 730px) {
+  .landscape h1 {
+    max-width: min(10ch, 50%);
+  }
+
+  .citizenPortal .citizenField {
+    gap: 2px;
+  }
+  .citizenPortal .citizenCompose {
+    padding: 10px 12px 12px;
+  }
+  .citizenPortal .manualSwitch,
+  .manualFormEnd button {
+    width: 100%;
+  }
+  .citizenPortal .composeActions {
+    padding-top: 8px;
+  }
+  .citizenPortal .composeActions small {
+    font-size: 0.8125rem;
+  }
+  .citizenPortal .composeActions button {
+    flex: 1 0 auto;
+    max-width: 100%;
+  }
+  .citizenPortal .reportMode {
+    gap: 10px;
+  }
+  .citizenPortal .reportMode .ghostButton {
+    flex: 0 1 auto;
+  }
+  .citizenPortal .citizenConsent label {
+    min-height: 44px;
+  }
+  .citizenPortal .conversationShell {
+    margin-top: 14px;
+  }
+  .citizenPortal .messageBody p {
+    line-height: 1.5;
+  }
+  .citizenPortal .summaryFacts {
+    gap: 12px;
+  }
+  .citizenPortal .summaryFact {
+    padding-bottom: 12px;
+  }
+  .citizenPortal .summaryFact dd {
+    margin-top: 4px;
+  }
+  .citizenPortal .citizenContact,
+  .citizenPortal .citizenConsent {
+    margin-top: 24px;
+    gap: 12px;
+  }
+}
+@media (max-width: 480px) {
+  .citizenPortal .isConversation {
+    padding-inline: 12px;
+  }
+  .citizenPortal .isConversation .conversationShell {
+    margin-inline: -6px;
+  }
+  .citizenPortal .isConversation .citizenTranscript {
+    padding: 12px;
+    gap: 14px;
+  }
+  .citizenPortal .isConversation .messageBody {
+    padding: 10px 12px;
+  }
+  .citizenPortal .citizenCompose .messageInput {
+    min-height: 54px;
+    padding: 10px;
+  }
+  .citizenPortal .composeActions {
+    flex-wrap: nowrap;
+  }
+  .citizenPortal .composeActions button {
+    min-width: 48px;
+    flex: none;
+    padding: 0 12px;
+    font-size: 0.9rem;
+    gap: 6px;
+  }
+  .citizenPortal .composeActions button span {
+    display: none;
+  }
+  .citizenPortal .composeActions small {
+    flex: 1;
+  }
+  .citizenPortal .reportMode {
+    font-size: 0.82rem;
+  }
+  .citizenPortal .reportMode .ghostButton {
+    font-size: 0.82rem;
+    padding-inline: 8px;
+  }
+  .citizenPortal .citizenButtonRow button {
+    padding-inline: 10px;
+  }
+  .citizenPortal .receiptHero,
+  .citizenPortal .receiptBody {
+    padding: 18px;
+  }
+}
+@media (max-width: 360px) {
+  .citizenPortal {
+    padding-inline: 10px;
+  }
+  .citizenPortal .citizenWork {
+    padding: 16px 12px;
+  }
+  .citizenPortal .reportMode {
+    display: grid;
+  }
+  .privacyChoices label {
+    padding: 10px;
+    gap: 6px;
+  }
+  .method button {
+    border-radius: 18px;
+  }
+  .citizenPortal .summaryOverview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .citizenPortal .summaryDocument {
+    display: none;
+  }
+  .citizenPortal .summaryUnsent {
+    grid-column: 1;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .citizenMasthead {
+    min-height: 60px;
+  }
+  .citizenMasthead img {
+    width: 36px;
+    height: 44px;
+  }
+  .citizenPortal .started .landscape {
+    padding-block: 10px;
+  }
+  .citizenPortal .steps {
+    margin-block: 12px;
+  }
+  .citizenPortal .citizenWork {
+    padding-block: 16px;
+  }
+  .citizenPortal .citizenCompose {
+    padding: 6px 12px 10px;
+  }
+  .citizenPortal .citizenTranscript {
+    min-height: 0;
+    padding: 10px;
+  }
+  .citizenPortal .composeActions {
+    padding-top: 6px;
+  }
+}
+
+/* Use available space in text units when readers enlarge the font. */
+.reportFlow {
+  container: report / inline-size;
+}
+.citizenPortal .urgent a,
+.startActions > button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@container report (max-width: 38rem) {
+  .startActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .method button {
+    flex: 1;
+  }
+  .privacyChoices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .citizenPortal .manualFieldGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .steps li {
+    flex-direction: column;
+    flex: 1;
+    text-align: center;
+  }
+  .steps li:not(:last-child)::after {
+    display: none;
+  }
+}
+@container report (max-width: 17rem) {
+  .landscape,
+  .started .landscape {
+    padding: 14px 12px 22cqw;
+  }
+  .landscape h1 {
+    max-width: 100%;
+  }
+  .landscape::before {
+    width: 76%;
+  }
+  .steps li:not([aria-current]) {
+    display: none;
+  }
+  .steps li[aria-current] {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .method {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 18px;
+  }
+  .method button {
+    flex: auto;
+  }
+  .privacyChoices label {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .privacyChoices svg {
+    display: none;
+  }
+  .privacyChoices input {
+    grid-area: 1/2;
+  }
+  .citizenPortal .composeActions {
+    flex-wrap: wrap;
   }
 }

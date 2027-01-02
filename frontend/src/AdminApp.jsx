@@ -1,3 +1,4 @@
+import { ChatLog, MessageInput } from './Chat';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import logoFlores from '../branding/logoFlores.png';
 import './styles.css';
@@ -174,15 +175,9 @@ function ChatMessageContent({ content }) {
 }
 
 function ChatTranscript({ messages, isLoading, loadingLabel = 'Procesando información' }) {
-  const endRef = useRef(null);
-
-  useEffect(() => {
-    if (messages.length || isLoading) endRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'end' });
-  }, [messages.length, isLoading]);
-
   if (!messages.length && !isLoading) return null;
   return (
-    <div className="chatMessages" aria-live="polite" aria-busy={isLoading}>
+    <ChatLog messages={messages} pending={isLoading} className="chatMessages" aria-label="Conversación con el asistente" aria-busy={isLoading}>
       {messages.map((message, index) => (
         <div className={`chatBubble ${message.role}`} key={`${message.role}-${index}`}>
           <ChatMessageContent content={message.content} />
@@ -194,8 +189,7 @@ function ChatTranscript({ messages, isLoading, loadingLabel = 'Procesando inform
           <p>{loadingLabel}…</p>
         </div>
       )}
-      <div ref={endRef} aria-hidden="true" />
-    </div>
+    </ChatLog>
   );
 }
 
@@ -210,11 +204,12 @@ function StatCard({ label, value, icon: Icon }) {
 
 function WeeklyReportsChart({ complaints }) {
   const days = getLastSevenDays();
+  const weekday = new Intl.DateTimeFormat('es-CR', { weekday: 'short', timeZone: 'America/Costa_Rica' });
   const counts = countBy(complaints, (complaint) => toDateKey(new Date(complaint.created_at)));
   const maxCount = Math.max(1, ...days.map((day) => counts[toDateKey(day)] ?? 0));
   const width = 640;
   const height = 220;
-  const padding = 28;
+  const padding = 39;
   const points = days.map((day, index) => {
     const count = counts[toDateKey(day)] ?? 0;
     const x = padding + index * ((width - padding * 2) / (days.length - 1));
@@ -226,9 +221,20 @@ function WeeklyReportsChart({ complaints }) {
 
   return (
     <div className="adminLineChart" aria-label="Incidentes reportados en los últimos 7 días">
+      <ol className="weekBars" aria-label="Reportes diarios">
+        {points.map(({ day, count }) => (
+          <li key={toDateKey(day)}>
+            <time dateTime={toDateKey(day)}>{weekday.format(day)}</time>
+            <span className="adminCategoryTrack">
+              <span className="adminCategoryFill" style={{ width: `${100 * count / maxCount}%` }} />
+            </span>
+            <strong>{count}</strong>
+          </li>
+        ))}
+      </ol>
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={points.map(p => toDateKey(p.day) + ' · ' + p.count).join(', ')}>
         <defs><linearGradient id="area" x2="0" y2="1"><stop stopColor="#219667" stopOpacity=".28"/><stop offset="1" stopColor="#219667" stopOpacity=".02"/></linearGradient></defs>
-        <path fill="url(#area)" d={path + ' V192 H28 Z'} />
+        <path fill="url(#area)" d={`${path} V${height - padding} H${padding} Z`} />
         <path className="lineGrid" d={`M ${padding} ${height - padding} H ${width - padding}`} />
         <path className="lineGrid" d={`M ${padding} ${height / 2} H ${width - padding}`} />
         <path className="lineStroke" d={path} />
@@ -238,8 +244,8 @@ function WeeklyReportsChart({ complaints }) {
             <text className="lineValue" x={point.x} y={Math.max(16, point.y - 12)}>
               {point.count}
             </text>
-            <text className="lineLabel" x={point.x} y={height - 6}>
-              {new Intl.DateTimeFormat('es-CR', { weekday: 'short', timeZone: 'America/Costa_Rica' }).format(point.day)}
+            <text className="lineLabel" x={point.x} y={height - 10}>
+              {weekday.format(point.day)}
             </text>
           </g>
         ))}
@@ -316,7 +322,7 @@ function RecurrentPatternsPanel({ patterns, isLoading, error }) {
             ))}
           </div>
           <div className="adminTableWrap">
-            <table className="adminTable">
+            <table className="adminTable recordList">
               <thead>
                 <tr>
                   <th>Incidente</th>
@@ -335,8 +341,8 @@ function RecurrentPatternsPanel({ patterns, isLoading, error }) {
                         <span className="mutedInline"> · fecha de registro</span>
                       )}
                     </td>
-                    <td>{member.address || 'Sin dirección registrada'}</td>
-                    <td>
+                    <td data-label="Ubicación">{member.address || 'Sin dirección registrada'}</td>
+                    <td data-label="Coincidencias">
                       {(member.similarity_score * 100).toFixed(0)}% · {member.match_reason}
                     </td>
                   </tr>
@@ -873,7 +879,7 @@ function AnalyticsPanel({ incidents }) {
 
   async function runQuery(event) {
     event.preventDefault();
-    if (!query.trim() || !sessionId) return;
+    if (!query.trim() || !sessionId || isRunning) return;
     const submittedQuery = query.trim();
     setMessages((current) => [...current, { role: 'user', content: submittedQuery }]);
     setQuery('');
@@ -946,9 +952,14 @@ function AnalyticsPanel({ incidents }) {
           examples={['¿Cuántos incidentes hubo esta semana?', '¿Qué categorías predominan en Llorente?']} />}
         <ChatTranscript messages={messages} isLoading={isRunning} loadingLabel="Consultando incidentes" />
         <div className="queryRow">
-          <input
+          <MessageInput
             id="operational-query"
-            type="text"
+            onKeyDown={event => {
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                event.currentTarget.form.requestSubmit();
+              }
+            }}
             placeholder="Ej. ¿Qué incidentes de ruido hubo en Llorente?"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -1096,17 +1107,16 @@ function PolicyAssistantPanel() {
             />
           </label>
         </div>
+        <ChatTranscript messages={messages} isLoading={isQuerying} loadingLabel="Interpretando la normativa para SGCIU" />
         <label htmlFor="policy-query"><strong>¿Qué procedimiento desea consultar?</strong></label>
         {!query && !isQuerying && <QuestionExamples target="policy-query" onPick={setQuery}
           examples={['¿Cómo se tramita una denuncia por ruido?', '¿Qué datos debe incluir el reporte?']} />}
-        <textarea
+        <MessageInput
           id="policy-query"
-          rows="3"
           placeholder="Ej. ¿Qué procedimiento aplica para una denuncia de ruido?"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <ChatTranscript messages={messages} isLoading={isQuerying} loadingLabel="Interpretando la normativa para SGCIU" />
         <button className="primaryButton" type="submit" disabled={isQuerying || !query.trim()}>
           {isQuerying ? 'Revisando fuentes...' : 'Consultar normativa'}
         </button>
@@ -1273,7 +1283,7 @@ function InternalIncidentForm({ onSaved }) {
           loadingLabel={isStarting ? 'Preparando la sesión' : 'Extrayendo y verificando la información'}
         />
         <div className="chatInputRow">
-          <textarea
+          <MessageInput
             aria-label="Mensaje para el asistente interno"
             placeholder="Describa la denuncia recibida..."
             value={currentMessage}
@@ -1366,7 +1376,7 @@ function AdminOverview({ filteredComplaints, dateFilter, navigate }) {
         <section className="adminPanel">
           <div className="adminPanelHeader">
             <h2>Incidentes registrados</h2>
-            <span>{filteredComplaints.length} resultados</span>
+            <span>{filteredComplaints.length} {filteredComplaints.length === 1 ? 'resultado' : 'resultados'}</span>
           </div>
 
           <div className="adminTableWrap">
@@ -1425,8 +1435,9 @@ function AdminOverview({ filteredComplaints, dateFilter, navigate }) {
 }
 
 function AdminWorkspace({ user, onLogout }) {
-  const [compact, setCompact] = useState(() => window.innerWidth <= 820);
-  const [isMenuOpen, setIsMenuOpen] = useState(() => window.innerWidth > 820);
+  const screen = useMemo(() => window.matchMedia('(max-width: 1024px)'), []);
+  const [compact, setCompact] = useState(screen.matches);
+  const [isMenuOpen, setIsMenuOpen] = useState(!screen.matches);
   const [initialIncident, setInitialIncident] = useState(null);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   useEffect(() => { document.title = 'Panel institucional · SGCIU · Flores'; }, []);
@@ -1548,27 +1559,29 @@ function AdminWorkspace({ user, onLogout }) {
     function closeFiltersOnEscape(event) {
       if (event.key === 'Escape') {
         setIsFiltersOpen(false);
-        if (window.innerWidth <= 820) setIsMenuOpen(false);
+        if (compact) setIsMenuOpen(false);
       }
     }
     document.addEventListener('keydown', closeFiltersOnEscape);
     return () => document.removeEventListener('keydown', closeFiltersOnEscape);
-  }, []);
+  }, [compact]);
 
   const showFilters = ['Inicio', 'Incidentes', 'Analítica'].includes(activeItem);
   function navigate(label, incident = null) {
     setInitialIncident(incident);
     setActiveItem(label);
-    if (window.innerWidth <= 820) setIsMenuOpen(false);
+    if (compact) {
+      setIsMenuOpen(false);
+      if (!incident) requestAnimationFrame(() => document.getElementById('admin-title')?.focus({ preventScroll: true }));
+    }
     window.scrollTo(0, 0);
   }
 
   useEffect(() => {
-    const screen = window.matchMedia('(max-width: 820px)');
     const update = () => { setCompact(screen.matches); setIsMenuOpen(!screen.matches); };
     screen.addEventListener('change', update);
     return () => screen.removeEventListener('change', update);
-  }, []);
+  }, [screen]);
 
   return (
     <div className={`adminShell ${isMenuOpen ? 'isOpen' : 'isCollapsed'}`}>
@@ -1578,12 +1591,13 @@ function AdminWorkspace({ user, onLogout }) {
         aria-label={isMenuOpen ? 'Ocultar menú administrativo' : 'Mostrar menú administrativo'}
         onClick={() => setIsMenuOpen((open) => !open)}
         aria-expanded={isMenuOpen}
+        aria-controls="workspace-nav"
         disabled={isFiltersOpen}
       >
         {isMenuOpen ? <PanelLeftClose size={19}/> : <Menu size={20}/>}
       </button>
       {isMenuOpen && <div className="navShade" onClick={() => setIsMenuOpen(false)} />}
-      <aside className="adminNav" aria-label="Navegación administrativa" inert={isFiltersOpen || !isMenuOpen ? true : undefined}>
+      <aside id="workspace-nav" className="adminNav" aria-label="Navegación administrativa" inert={isFiltersOpen || !isMenuOpen ? true : undefined}>
         <div className="adminBrand">
           <img src={logoFlores} alt="Logo Municipalidad de Flores" />
           {isMenuOpen && <strong>Municipalidad de Flores</strong>}
@@ -1610,7 +1624,7 @@ function AdminWorkspace({ user, onLogout }) {
         <header className="adminTop">
           <div className="adminTopHeading">
             <p>SGCIU · Municipalidad de Flores</p>
-            <h1>{activeItem === 'Inicio' ? 'Panel municipal' : activeItem}</h1>
+            <h1 id="admin-title" tabIndex={-1}>{activeItem === 'Inicio' ? 'Panel municipal' : activeItem}</h1>
           </div>
           <div className="adminTopActions">
             {showFilters && <button

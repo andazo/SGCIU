@@ -1,3 +1,4 @@
+import { ChatLog, MessageInput } from './Chat';
 import { useEffect, useRef, useState } from 'react';
 import logoFlores from '../branding/logoFlores.png';
 import { AnalysisStatus, CitizenField, CitizenIcon, InfoTip, ReportSummary } from './CitizenUI';
@@ -72,9 +73,7 @@ export default function CitizenPortal() {
   const [consent, setConsent] = useState(false);
   const [receipt, setReceipt] = useState(null);
   const headingRef = useRef(null);
-  const transcriptRef = useRef(null);
   const messageInputRef = useRef(null);
-  const keepAtEnd = useRef(true);
   const requestLock = useRef(false);
   const savedManual = useRef(EMPTY_MANUAL);
   const currentManual = useRef(EMPTY_MANUAL);
@@ -152,15 +151,6 @@ export default function CitizenPortal() {
     (target || errorRef.current)?.focus();
   }, [error]);
   useEffect(() => {
-    if (keepAtEnd.current) transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight });
-  }, [session?.messages, pendingMessage, busy]);
-  useEffect(() => {
-    const input = messageInputRef.current;
-    if (!input) return;
-    input.style.height = 'auto';
-    input.style.height = `${Math.min(200, Math.max(76, input.scrollHeight))}px`;
-  }, [draft, step, manualMode]);
-  useEffect(() => {
     function protectDraft(event) {
       if (!receipt && (draft.trim() || Object.values(contact).some(Boolean) || hasManualChanges(manual, savedManual.current))) { event.preventDefault(); event.returnValue = ''; }
     }
@@ -197,7 +187,6 @@ export default function CitizenPortal() {
     event.preventDefault();
     if (!draft.trim() || !session || requestLock.current) return;
     const content = draft.trim();
-    keepAtEnd.current = true;
     run(async () => {
       setPendingMessage(content); setDraft('');
       try {
@@ -206,7 +195,12 @@ export default function CitizenPortal() {
       } catch (failure) {
         setDraft(content);
         throw failure;
-      } finally { setPendingMessage(''); requestAnimationFrame(() => messageInputRef.current?.focus()); }
+      } finally {
+        setPendingMessage('');
+        if (document.activeElement === document.body && !window.matchMedia?.('(pointer: coarse)').matches) {
+          requestAnimationFrame(() => messageInputRef.current?.focus({ preventScroll: true }));
+        }
+      }
     }, 'message');
   }
   function prepareManual(event) {
@@ -325,10 +319,10 @@ export default function CitizenPortal() {
                   <select id="manual-district" {...fieldProps('district', 'manual-district-help')} required value={manual.district} onChange={e => editManual('district', e.target.value)}><option value="">Seleccione un distrito</option>{DISTRICTS.map(value => <option key={value} value={value}>{value === 'San Joaquin' ? 'San Joaquín' : value}</option>)}</select>
                 </CitizenField>
                 <CitizenField error={fieldErrors.address} id="manual-address" label="Punto de referencia" text="Describa un lugar reconocible y, si puede, la distancia o dirección desde ese punto. No necesita una dirección con número de calle." example="100 metros al norte del parque central, frente a la escuela.">
-                  <input id="manual-address" {...fieldProps('address', 'manual-address-help')} required minLength={5} maxLength={500} value={manual.address} placeholder="Un lugar cercano, distancia o dirección" onChange={e => editManual('address', e.target.value)} />
+                  <input id="manual-address" {...fieldProps('address', 'manual-address-help')} required minLength={5} maxLength={500} value={manual.address} placeholder="Ej. Frente a la escuela" onChange={e => editManual('address', e.target.value)} />
                 </CitizenField>
                 <CitizenField error={fieldErrors.occurred} id="manual-occurred" label="Cuándo ocurrió (opcional)" text="Indique la fecha y hora aproximadas. Si no recuerda la hora exacta, puede usar una referencia como ayer por la tarde." example="Ayer, cerca de las 8 de la noche.">
-                  <input id="manual-occurred" {...fieldProps('occurred', 'manual-occurred-help')} maxLength={200} value={manual.occurred} placeholder="Fecha, hora o momento aproximado" onChange={e => editManual('occurred', e.target.value)} />
+                  <input id="manual-occurred" {...fieldProps('occurred', 'manual-occurred-help')} maxLength={200} value={manual.occurred} placeholder="Ej. Ayer a las 8 p. m." onChange={e => editManual('occurred', e.target.value)} />
                 </CitizenField>
                 <CitizenField error={fieldErrors.description} id="manual-description" label="Qué ocurrió" wide text="Cuente lo que vio o escuchó: qué sucedió, cómo ocurrió y cualquier detalle que ayude a comprenderlo. Distinga lo observado de lo que supone." example="Se escuchó música a alto volumen durante varias horas en una vivienda cercana al parque.">
                   <textarea id="manual-description" {...fieldProps('description', 'manual-description-help manual-count')} required minLength={10} maxLength={8000} value={manual.description} placeholder="Describa los hechos con sus propias palabras…" onChange={e => editManual('description', e.target.value)} /><small className="inputCounter" id="manual-count">{manual.description.length.toLocaleString('es-CR')} / 8.000 caracteres</small>
@@ -339,16 +333,16 @@ export default function CitizenPortal() {
               <p id="transcript-help" className="visuallyHidden">Historial de conversación. Use las flechas arriba y abajo o las teclas de página para leer los mensajes anteriores. Pulse Tab para ir al campo de mensaje.</p>
               <div className="conversationShell">
 
-                <div className="citizenTranscript" ref={transcriptRef} tabIndex={0} role="log" aria-describedby="transcript-help" aria-label="Conversación entre usted y el asistente" aria-live="polite" aria-relevant="additions text" onScroll={event => { const el = event.currentTarget; keepAtEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 70; }}>
+                <ChatLog messages={session.messages} pending={pendingMessage} className="citizenTranscript" aria-describedby="transcript-help" aria-label="Conversación entre usted y el asistente">
                   {session.messages?.map((message, index) => <article className={`citizenMessage ${message.role}`} key={index}><div className="messageIdentity"><span className="messageAvatar"><CitizenIcon name={message.role === 'user' ? 'person' : 'chat'} /></span><strong>{message.role === 'user' ? 'Usted' : 'Asistente SGCIU'}</strong><span>{message.role === 'user' ? 'Su relato' : 'Guía de registro'}</span></div><div className="messageBody"><p>{message.content}</p></div></article>)}
                   {pendingMessage && <article className="citizenMessage user isPending"><div className="messageIdentity"><span className="messageAvatar"><CitizenIcon name="person" /></span><strong>Usted</strong><span>Mensaje enviado al asistente</span></div><div className="messageBody"><p>{pendingMessage}</p></div></article>}
                   {busy === 'message' && <AnalysisStatus />}
-                </div>
+                </ChatLog>
                 <form onSubmit={send} className="citizenCompose">
                   <CitizenField error={fieldErrors.content} id="citizen-message" label="Su mensaje" text="Puede comenzar contando lo ocurrido o responder a la pregunta del asistente. También puede corregir un dato que se haya interpretado mal." example="Fue ayer por la noche en Llorente, cerca del parque. Escuché ruido durante varias horas.">
-                    <textarea ref={messageInputRef} id="citizen-message" value={draft} maxLength={8000} disabled={Boolean(busy)} placeholder="Escriba aquí lo que ocurrió…" onChange={e => { setDraft(e.target.value); clearFieldError('content'); }} onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') send(e); }} {...fieldProps('content', 'citizen-message-help message-shortcut')} />
+                    <MessageInput ref={messageInputRef} id="citizen-message" value={draft} maxLength={8000} readOnly={Boolean(busy)} placeholder="Escriba aquí lo que ocurrió…" onChange={e => { setDraft(e.target.value); clearFieldError('content'); }} onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') send(e); }} {...fieldProps('content', 'citizen-message-help message-shortcut')} />
                   </CitizenField>
-                  <div className="composeActions"><small id="message-shortcut">Hasta 8.000 caracteres<span>Ctrl / ⌘ + Enter para enviar</span></small><button disabled={Boolean(busy) || !draft.trim()} type="submit"><CitizenIcon name="send" />{busy === 'message' ? 'Preparando respuesta…' : 'Enviar mensaje'}</button></div>
+                  <div className="composeActions"><small id="message-shortcut">{draft.length.toLocaleString('es-CR')} / 8.000 caracteres<span>Ctrl / ⌘ + Enter para enviar</span></small><button disabled={Boolean(busy) || !draft.trim()} aria-label={busy === 'message' ? 'Enviando…' : 'Enviar mensaje'} type="submit"><CitizenIcon name="send" />{busy === 'message' ? 'Enviando…' : <>Enviar<span>mensaje</span></>}</button></div>
                 </form>
               </div>
               <button className="ghostButton manualSwitch" type="button" disabled={Boolean(busy)} onClick={useManual}><CitizenIcon name="document" />Cambiar a formulario sin IA</button>
