@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
-  "reviewed_at": "2026-09-06",
-  "pricing_valid_until": "2026-11-21",
+  "version": "1.1.0",
+  "reviewed_at": "2027-01-02",
+  "pricing_valid_until": "2027-04-02",
   "currency": "USD",
   "description": "Escenario mensual de referencia para SGCIU basado en la infraestructura desplegada en tfm-sgciu y una carga inicial conservadora.",
   "monthly_ai_workloads": [
@@ -134,7 +134,8 @@
     "monthly_warning_usd": 75.0
   },
   "sources": {
-    "openai": "https://openai.com/api/pricing/",
+    "openai": "https://developers.openai.com/api/docs/pricing/",
+    "intake": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
     "cloud_run": "https://cloud.google.com/run/pricing",
     "cloud_sql": "https://cloud.google.com/sql/pricing",
     "artifact_registry": "https://cloud.google.com/artifact-registry/pricing",
