@@ -15,10 +15,10 @@ class ModelPrice:
     cached_input_per_million: float | None = None
 
 
-# Snapshot reviewed on 2026-09-06 against the official OpenAI pricing page.
+# Snapshot reviewed on 2027-01-02 against the official OpenAI pricing page.
 # Keep model aliases explicit so a model switch cannot silently reuse another rate.
 MODEL_PRICES: dict[str, ModelPrice] = {
-    "gpt-5.6-sol": ModelPrice(4.0, 20.0, 0.40),
+    "gpt-5.6-sol": ModelPrice(5.0, 30.0, 0.50),
     "gpt-5.6-terra": ModelPrice(2.0, 12.0, 0.20),
     "gpt-5.6-luna": ModelPrice(0.20, 1.20, 0.02),
     "gpt-5.4-mini": ModelPrice(0.75, 4.50, 0.075),

@@ -5,7 +5,7 @@
 ### Sistema de Gestión y Clasificación de Incidentes Urbanos
 
 **IA aplicada a la gestión municipal · Costa Rica**<br>
-Trabajo Final de Máster · Grupo 7 · Versión 1.0.0
+Trabajo Final de Máster · Grupo 7 · Municipalidad de Flores
 
 [![CI](https://github.com/andazo/SGCIU/actions/workflows/backend-ci.yml/badge.svg?branch=main)](https://github.com/andazo/SGCIU/actions/workflows/backend-ci.yml)
 [![CodeQL](https://github.com/andazo/SGCIU/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/andazo/SGCIU/actions/workflows/codeql.yml)
@@ -28,18 +28,18 @@ incidentes más frecuentes, patrones recurrentes y zonas que requieren atención
 | --- | --- |
 | Probar el registro ciudadano | [Abrir portal ciudadano](https://sgciu-frontend-edoinmx35a-uc.a.run.app/) |
 | Acceder como personal municipal | [Abrir panel institucional](https://sgciu-frontend-edoinmx35a-uc.a.run.app/admin) · requiere cuenta autorizada |
-| Entender la solución | [Arquitectura](#arquitectura) · [Funcionalidades](#funcionalidades-de-la-versión-100) |
+| Entender la solución | [Arquitectura](#arquitectura) · [Funcionalidades](#funcionalidades) |
 | Revisar la defensa del máster | [Presentación final en PDF](presentation/SGCIU-defensa-respaldo.pdf) |
 | Ejecutar o contribuir al código | [Inicio con Docker](#inicio-rápido-con-docker) · [Calidad y evaluación](#calidad-y-evaluación) · [Flujo de ramas](docs/development-workflow.md) |
 | Revisar los controles de seguridad | [Política de seguridad](SECURITY.md) · [Auditoría de publicación](docs/security-audit.md) |
 
 > **Prototipo académico.** La IA apoya el análisis y la priorización; la decisión institucional permanece bajo supervisión humana. SGCIU no sustituye al 9-1-1 ni a los protocolos de emergencia.
 
-## Funcionalidades de la versión 1.0.0
+## Funcionalidades
 
 | Módulo | Qué permite hacer | Conocer más |
 | --- | --- | --- |
-| 📝 Registro ciudadano | Reportar de forma guiada, identificada o anónima, y corregir información durante la conversación | [Flujo de denuncia](docs/architecture.md#flujo-de-denuncia) |
+| 📝 Registro ciudadano | Elegir entre conversación guiada y formulario manual, revisar el reporte y guardar el comprobante | [Flujo de denuncia](docs/architecture.md#flujo-de-denuncia) |
 | 🏛️ Panel institucional | Registrar, consultar y revisar incidentes mediante cuentas con roles | [Uso del panel](#uso-del-panel-institucional) |
 | 🔎 Inteligencia de incidentes | Buscar por significado y detectar relaciones y patrones recurrentes | [Arquitectura](docs/architecture.md) |
 | 🧰 Agente operativo | Consultar herramientas tipadas mediante ReAct y MCP | [Flujo del agente](docs/architecture.md#flujo-del-agente-operativo) |
@@ -49,7 +49,7 @@ incidentes más frecuentes, patrones recurrentes y zonas que requieren atención
 <details>
 <summary><strong>Ver todas las capacidades técnicas</strong></summary>
 
-- Intake conversacional ciudadano, identificado o anónimo, con correcciones acumulativas.
+- Registro anónimo o con contacto opcional. Los reportes manuales quedan pendientes de revisión humana.
 - Registro interno de incidentes por personal policial o administrativo.
 - Clasificación, resumen, entidades, urgencia, evidencia y confianza por campo.
 - Revisiones de calidad ante datos incompletos, contradictorios o ambiguos.
@@ -108,13 +108,10 @@ cd SGCIU
 make bootstrap
 ```
 
-Abra el archivo `.env` creado por el último comando y complete esta línea:
-
-```dotenv
-OPENAI_API_KEY=su_clave_de_openai
-```
-
-Los demás valores ya tienen opciones adecuadas para el entorno local.
+Para usar los servicios de IA, configure `OPENAI_API_KEY` en el archivo local `.env`.
+Active `REQUIRE_ADMIN_AUTH=true` antes de iniciar el entorno y cree las
+[cuentas institucionales](#usuarios-institucionales) una vez que arranque el backend.
+Mantenga las credenciales fuera del repositorio y de las variables públicas `VITE_*`.
 
 ### 2. Iniciar y comprobar
 
@@ -149,8 +146,7 @@ todo desde cero, incluida la base de datos local, ejecute `docker compose down -
 
 ### Usuarios institucionales
 
-La autenticación puede permanecer desactivada durante el desarrollo local. Para probarla o
-preparar usuarios institucionales, cree las cuentas desde el contenedor del backend:
+Con la autenticación habilitada, cree las cuentas desde el contenedor del backend.
 
 ```bash
 docker compose exec backend python -m app.cli --create-user policia.flores --user-role police
@@ -162,17 +158,26 @@ PBKDF2-SHA256 con salt único y nunca guarda la contraseña en texto claro.
 
 </details>
 
+## Registro ciudadano
+
+En <http://localhost:5173> elija si desea mantener el anonimato. Puede describir el
+incidente en la conversación guiada o completar el formulario manual sin IA. Para este
+último indique el distrito, una referencia de ubicación y lo ocurrido. La fecha es opcional.
+
+Revise el resumen y corrija los datos antes de confirmar el envío. En modo anónimo se
+descartan los campos de contacto, pero el relato puede identificarle. Retire nombres,
+teléfonos y otros datos personales del texto. Guarde el comprobante al terminar.
+En caso de peligro inmediato, llame al 9-1-1.
+
 ## Uso del panel institucional
 
-En <http://localhost:5173/admin> se encuentran los flujos de registro interno, consulta de
-incidentes, revisiones de calidad, patrones recurrentes, agente operativo y asistente de
-políticas. El badge identifica la procedencia del registro interno; la autenticación real se
-realiza mediante las sesiones institucionales.
+En <http://localhost:5173/admin> inicie sesión con una cuenta institucional. Consulte
+los indicadores de inicio, filtre los incidentes y revise los patrones en Analítica.
+En la vista de revisión, compruebe la información original antes de aceptar o corregir
+la clasificación. El registro interno identifica los incidentes ingresados por el personal.
 
-El flujo ciudadano admite reportes con datos de contacto o anónimos. En modo anónimo, el
-backend descarta cualquier dato de contacto enviado por el cliente. La orientación al 9-1-1
-se muestra una sola vez por sesión cuando se detecta peligro inmediato, sin interrumpir la
-extracción de la información disponible.
+Use el agente operativo para consultar incidentes y el asistente de políticas para
+consultar normativa. Verifique las fuentes citadas antes de tomar una decisión.
 
 <details>
 <summary><strong>Cargar incidentes sintéticos para una demostración</strong></summary>
@@ -242,6 +247,22 @@ fue de USD 4,7955, equivalente a USD 0,0533 por caso.
 
 ## Calidad y evaluación
 
+Para probar ambos portales con Node.js 22 desde la raíz del repositorio, ejecute
+
+```bash
+cd frontend
+npm ci
+npx playwright install chromium webkit
+npm test
+npm run test:responsive
+cd ..
+```
+
+Las [pruebas de interfaz](frontend/README.md#pruebas-de-adaptación-a-pantallas) usan
+respuestas simuladas en Chromium y WebKit. Cubren anchos de 320 a 1920 píxeles,
+cambios de orientación durante la escritura, texto al 150 %, mensajes largos y
+movimiento reducido. Para comprobar el teclado virtual, pruebe también en dispositivos físicos.
+
 La validación ordinaria se ejecuta desde la raíz:
 
 ```bash
@@ -300,13 +321,16 @@ backend/app/
 └── tools/        # herramientas tipadas compartidas por el agente y MCP
 
 frontend/src/
-├── App.jsx       # flujos, formularios y paneles de la versión 1.0.0
-├── main.jsx      # punto de entrada de React
-└── styles.css    # estilos de la interfaz
+├── main.jsx             # inicio de React y altura disponible con teclado virtual
+├── App.jsx              # selección del portal
+├── CitizenPortal.jsx    # registro ciudadano y confirmación
+├── CitizenUI.jsx        # componentes del portal ciudadano
+├── AdminApp.jsx         # espacio institucional
+├── ReviewWorkspace.jsx  # revisión de incidentes
+├── Chat.jsx             # conversación compartida
+├── api.js               # comunicación con el backend
+└── styles.css           # estilos de la interfaz
 ```
-
-Los formularios actuales se consolidaron en `App.jsx`; la antigua configuración estática
-de `formQuestions.js` ya no formaba parte de la aplicación y se retiró en la versión 1.0.0.
 
 </details>
 

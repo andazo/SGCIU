@@ -27,6 +27,7 @@ class IncidentService:
         *,
         recorded_at: datetime | None = None,
         process_semantic: bool = True,
+        process_assessment: bool = True,
     ) -> ComplaintSubmission:
         extracted = payload.ai_extracted_data
         occurred_at = self._parse_occurred_at(extracted.incident_datetime)
@@ -88,6 +89,14 @@ class IncidentService:
             if incident.requires_human_review
             else None
         )
+        if not process_assessment:
+            incident.analysis_metadata = {
+                **(incident.analysis_metadata or {}),
+                "embedding_status": "pending",
+                "administrative_assessment_status": "manual_review",
+            }
+            self.request_human_review(incident, initial_review_reason or "Verificación manual.")
+            return incident
         try:
             from app.services.reviews import ReviewService
 

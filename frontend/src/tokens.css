@@ -1,0 +1,33 @@
+/* Municipal installation palette. Keep control contrast >= 3:1 and text >= 4.5:1. */
+:root {
+  --municipal-ink: #103e30;
+  --municipal-muted: #506256;
+  --municipal-text: #1f2933;
+  --municipal-green: #126443;
+  --municipal-strong: #194f37;
+  --municipal-accent-hover: #184f34;
+  --municipal-on-accent: #ffffff;
+  --municipal-line: #d6dfd5;
+  --municipal-control-border: #7b8f80;
+  --municipal-paper: #ffffff;
+  --municipal-ground: #f5f6f0;
+  --municipal-page: #f3f7f5;
+  --municipal-soft: #e4f3eb;
+  --municipal-soft-hover: #d9e8d6;
+  --municipal-quiet: #fafbf7;
+  --municipal-placeholder: #66746b;
+  --municipal-warning: #f4d574;
+  --municipal-warning-surface: #fbf4df;
+  --municipal-warning-ink: #65512b;
+  --municipal-warning-border: #dfcf9f;
+  --municipal-context-surface: #f5f0e6;
+  --municipal-danger: #853221;
+  --municipal-danger-surface: #fff0eb;
+  --municipal-info: #3b6577;
+  --municipal-inverse-muted: #e1ecdc;
+  --municipal-inverse-line: #7b9281;
+  --municipal-selection: #f1dc91;
+  --municipal-scrollbar: #869d89;
+  --municipal-tooltip-shadow: 0 10px 28px rgb(13 39 28 / 20%);
+  --municipal-page-wash: linear-gradient(160deg, #e3f2eb, transparent 520px);
+}

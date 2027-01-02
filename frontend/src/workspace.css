@@ -1,0 +1,942 @@
+.navShade {
+  display: none;
+}
+.authShell {
+  background:
+    linear-gradient(90deg, #e5f6ee 16%, transparent 55%),
+    linear-gradient(#e3f5ec, transparent 13%) right bottom / 100% 40vw no-repeat,
+    url("../branding/san-joaquin-ilustrado.webp") right bottom / 120% auto
+      no-repeat #e3f5ec;
+  justify-items: start;
+  padding-inline: max(5%, (100vw - 1140px)/2);
+}
+.authCard {
+  border: 1px solid white;
+  border-radius: 28px;
+  padding: 36px;
+  width: min(455px, 100%);
+}
+.authCard > img {
+  width: 58px;
+}
+.authCard h1 {
+  font-size: 1.9rem;
+}
+.authCard .eyebrow {
+  margin: 0;
+}
+.authCard a {
+  color: var(--municipal-green);
+}
+.authCard form + p,
+.authCard a {
+  font-size: 0.9rem;
+}
+.adminShell {
+  color: var(--municipal-ink);
+  background: linear-gradient(165deg, #e0f1e9, transparent 500px);
+}
+.adminNav {
+  gap: 28px;
+  padding: 24px 16px;
+  border: 0;
+  box-shadow: var(--panel-shadow);
+  overflow: auto;
+  height: 100dvh;
+}
+.adminBrand {
+  grid-template-columns: 46px 1fr;
+  padding-inline: 8px 26px;
+}
+.adminBrand img {
+  width: 46px;
+}
+.adminBrand strong {
+  font:
+    800 1.05rem/1.2 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.adminToggle {
+  padding: 0;
+  top: 32px;
+  width: 44px;
+  height: 44px;
+  box-shadow: var(--panel-shadow);
+}
+.adminToggle:hover {
+  background: var(--municipal-soft);
+}
+.adminNavList {
+  gap: 6px;
+  border: 0;
+}
+.adminNavList button {
+  border: 0;
+  border-radius: 13px;
+  padding: 14px 12px;
+  grid-template-columns: 22px 1fr;
+  font-size: 0.96rem;
+  color: #445b50;
+}
+.adminNavList strong {
+  font-weight: 570;
+}
+.adminNavList button:nth-child(5) {
+  margin-top: 22px;
+}
+.adminNavList button:hover {
+  background: #edf5f0;
+}
+.adminNavList button.active {
+  background: var(--municipal-strong);
+  color: white;
+  box-shadow: 0 5px 12px #16442e19;
+}
+.adminNavList button.active svg {
+  color: var(--municipal-warning);
+}
+.adminContent {
+  width: 100%;
+  min-width: 0;
+  max-width: 1570px;
+  margin: 0 auto;
+  padding: 30px clamp(24px, 3vw, 60px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.adminTop {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 4px 0 10px;
+}
+.isCollapsed .adminTop {
+  padding-left: 54px;
+}
+.adminTop h1 {
+  font-size: clamp(1.65rem, 2.7vw, 2.25rem);
+  letter-spacing: -0.05em;
+}
+.adminTopHeading p {
+  color: var(--municipal-muted);
+  font-size: 0.91rem;
+  margin-bottom: 4px;
+}
+.adminTopActions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.filterLauncher,
+.adminSessionActions {
+  background: white;
+  border: 1px solid #dae6df;
+  border-radius: 30px;
+  font-weight: 650;
+  padding: 0 17px;
+}
+.adminSessionActions {
+  padding: 0 0 0 12px;
+  gap: 0;
+}
+.adminUserBadge {
+  background: none;
+  font-size: 0.88rem;
+  font-weight: 550;
+  color: var(--municipal-ink);
+}
+.adminSessionActions button {
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 44px;
+}
+.dataFilters,
+.questionExamples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dataFilters button,
+.questionExamples button {
+  background: white;
+  color: var(--municipal-green);
+  border-color: #abcbb9;
+  border-radius: 24px;
+  font-size: 0.9rem;
+  padding: 8px 14px;
+}
+.dataFilters button:hover,
+.questionExamples button:hover {
+  background: var(--municipal-soft);
+}
+.adminStats {
+  gap: 18px;
+}
+.adminPanel,
+.adminStat {
+  min-width: 0;
+  border: 1px solid #dfe9e3;
+  border-radius: 21px;
+  box-shadow: var(--panel-shadow);
+  padding: 22px;
+}
+.adminStat {
+  gap: 16px;
+  align-content: space-between;
+}
+.adminStat span,
+.aiLabel {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.92rem;
+  font-weight: 550;
+  color: var(--municipal-muted);
+}
+.adminStat strong {
+  font-size: clamp(1.2rem, 2vw, 1.75rem);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.adminStat:last-child strong {
+  font-size: 1.2rem;
+}
+.adminStats .adminStat:first-child {
+  background: linear-gradient(115deg, #164c39, #11704d);
+}
+.adminStats .adminStat:first-child :is(span, strong) {
+  color: white;
+}
+.adminStats .adminStat:first-child svg {
+  color: var(--municipal-warning);
+}
+.adminStats .adminStat:first-child strong {
+  font-size: 2rem;
+}
+.adminCharts {
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+}
+.adminCharts article {
+  align-content: start;
+}
+.adminCharts h2,
+.adminPanelHeader h2 {
+  font-size: 1.17rem;
+  margin: 0;
+}
+.adminCharts small {
+  color: var(--municipal-muted);
+  margin-top: -10px;
+}
+.adminLineChart {
+  min-height: 0;
+}
+.adminLineChart svg {
+  height: auto;
+  max-height: 220px;
+}
+.lineLabel,
+.lineValue {
+  font-size: 18px;
+  font-weight: 600;
+}
+.lineGrid {
+  stroke-dasharray: 5 5;
+}
+.lineStroke {
+  stroke-width: 4;
+}
+.lineDot {
+  fill: white;
+}
+.adminCategoryRow {
+  grid-template-columns: minmax(0, 1.25fr) minmax(40px, 1fr) auto;
+  gap: 12px;
+}
+.adminCategoryRow span {
+  color: #385348;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.adminCategoryTrack {
+  height: 9px;
+  background: #edf3ef;
+}
+.adminCategoryFill {
+  background: #258560;
+}
+.adminCategoryRow:first-child .adminCategoryFill {
+  background: #e7b837;
+}
+.adminPanelHeader span {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.adminTableWrap {
+  min-width: 0;
+  border: 0;
+  background: white;
+  border-radius: 11px;
+}
+.adminTable {
+  font-size: 0.9rem;
+}
+.adminTable th {
+  background: #f2f6f4;
+  text-transform: none;
+  font-size: 0.87rem;
+}
+.adminTable td {
+  vertical-align: middle;
+}
+.adminTable tbody tr:nth-child(even) {
+  background: white;
+}
+.adminTable tbody tr:hover,
+.adminTable tbody tr.isSelected {
+  background: #eef7f2;
+}
+.adminTable td:has(.openRecord) {
+  padding-block: 4px;
+}
+.openRecord {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px;
+  border: none;
+  background: none;
+  color: var(--municipal-green);
+}
+.openRecord:hover {
+  background: var(--municipal-soft);
+}
+.adminPanel {
+  grid-template-columns: minmax(0, 1fr);
+}
+.adminPanel :is(input, select, textarea) {
+  min-width: 0;
+}
+.agentQueryBox,
+.policyQuery,
+.chatPanel {
+  background: #f1f7f4;
+  padding: 22px;
+  border-radius: 18px;
+  gap: 16px;
+}
+.agentQueryBox .chatMessages,
+.policyQuery .chatMessages {
+  min-height: 0;
+}
+.chatBubble {
+  border-radius: 16px 16px 16px 3px;
+  line-height: 1.55;
+}
+.chatBubble.user {
+  border-radius: 16px 16px 3px;
+  background: #fff6dc;
+}
+.policyQuery > button {
+  justify-self: end;
+}
+.incidentDetail,
+.reviewQueueItem,
+.insightCard,
+.policyAnswer,
+.agentAnswer {
+  border-radius: 16px;
+}
+.incidentDetail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.incidentWorkspace .adminTableWrap {
+  max-height: max(12rem, calc(var(--visible-height) * 0.67));
+}
+.reviewQueue {
+  gap: 8px;
+}
+.reviewQueueItem {
+  border: 1px solid var(--municipal-line);
+}
+.reviewQueueItem.isSelected {
+  border-color: var(--municipal-green);
+}
+.reviewDecision details {
+  padding: 0 14px;
+  background: var(--municipal-soft);
+  border-radius: 12px;
+}
+.reviewDecision .citizenNotice {
+  background: var(--municipal-warning-surface);
+  padding: 12px;
+  border-radius: 12px;
+}
+.filterDrawer {
+  height: 100dvh;
+}
+@media (max-width: 1150px) {
+  .adminCharts,
+  .incidentWorkspace,
+  .analyticsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adminTop {
+    grid-template-columns: 1fr;
+  }
+  .adminTopActions {
+    justify-content: space-between;
+  }
+  .adminStat {
+    padding: 16px;
+  }
+  .adminStats {
+    gap: 10px;
+  }
+}
+@media (max-width: 1024px) {
+  .navShade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #0c2b2070;
+    z-index: 4;
+  }
+  .adminShell,
+  .adminShell.isCollapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adminContent {
+    padding: 20px 14px;
+    gap: 14px;
+  }
+  .adminToggle {
+    top: 20px;
+  }
+  .adminTop,
+  .isCollapsed .adminTop {
+    padding: 0;
+    gap: 14px;
+  }
+  .adminTopHeading {
+    padding-left: 60px;
+  }
+  .adminTopHeading p {
+    font-size: 0.8rem;
+  }
+  .adminTopActions {
+    flex-wrap: wrap;
+  }
+  .filterLauncher {
+    width: auto;
+  }
+  .adminSessionActions {
+    margin-left: auto;
+  }
+  .adminUserBadge {
+    max-width: 150px;
+  }
+  .adminPanel {
+    padding: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .adminStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .adminStats .adminStat:first-child {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .adminStat span {
+    font-size: 0.83rem;
+  }
+  .adminStat svg {
+    flex: none;
+  }
+  .adminStat strong,
+  .adminStat:last-child strong {
+    font-size: 1.1rem;
+  }
+  .incidentWorkspace:has(.incidentDetail) .adminTableWrap {
+    max-height: max(9rem, calc(var(--visible-height) * 0.36));
+  }
+  .lineValue,
+  .lineLabel {
+    font-size: 24px;
+  }
+  .policyQuery,
+  .agentQueryBox,
+  .chatPanel {
+    padding: 12px;
+  }
+  .adminPanelHeader,
+  .answerHeader,
+  .recurrentPatternHeader {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 1024px) {
+  .authShell {
+    justify-items: center;
+    background-position: right bottom;
+  }
+  .authCard {
+    padding: 24px;
+  }
+}
+/* Fit record fields to narrow panes, including the split view on desktop. */
+.adminTableWrap:has(.recordList) {
+  container-type: inline-size;
+}
+@container (max-width: 840px) {
+  .adminTable.recordList,
+  .incidentWorkspace .adminTable.recordList {
+    min-width: 0;
+  }
+  .recordList thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .recordList,
+  .recordList tbody {
+    display: block;
+  }
+  .recordList tbody tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--municipal-line);
+    gap: 5px 12px;
+  }
+  .recordList td {
+    padding: 2px 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .recordList td:nth-child(even) {
+    text-align: right;
+  }
+  .recordList td[data-label],
+  .recordList td[colspan] {
+    grid-column: 1/-1;
+    text-align: left;
+    font-size: 0.84rem;
+  }
+  .recordList td[data-label]::before {
+    content: attr(data-label) " · ";
+    color: var(--municipal-muted);
+  }
+  .recordList :is(.tableBadge, .temporalBadge) {
+    white-space: normal;
+  }
+  .recordList tr:focus-visible {
+    outline-offset: -3px;
+  }
+}
+@media (max-width: 1024px) {
+  .adminPanelHeader > span {
+    align-self: flex-start;
+  }
+  .adminUserBadge {
+    max-width: 160px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 1024px) {
+  .adminTopActions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px;
+  }
+  .adminSessionActions {
+    grid-column: 2;
+    min-width: 0;
+    padding: 0;
+  }
+  .adminUserBadge {
+    max-width: none;
+    font-size: 0.81rem;
+  }
+  .filterLauncher {
+    padding: 0 10px;
+    gap: 6px;
+  }
+}
+
+/* Adapt to the space left by the navigation rail and by the keyboard. */
+.adminContent,
+.authCard,
+.filterDrawer {
+  overflow-wrap: anywhere;
+}
+.adminPanel
+  :is(
+    form,
+    section,
+    article,
+    details,
+    .field,
+    .panelActions,
+    .chatBubble,
+    .chatFormattedContent
+  ),
+.adminPanel
+  :is(.sectionIntro, .adminPanelHeader, .answerHeader, .detailHeader)
+  > * {
+  min-width: 0;
+}
+.adminPanel
+  :is(
+    .sectionIntro,
+    .adminPanelHeader,
+    .answerHeader,
+    .detailHeader,
+    .incidentPagination
+  ) {
+  flex-wrap: wrap;
+}
+.adminPanel .chatMessages {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  max-height: var(--chat-height);
+  align-content: start;
+  padding: 4px;
+}
+.chatMessages:focus-visible {
+  outline-offset: -2px;
+}
+.adminPanel .chatBubble {
+  max-width: 100%;
+}
+.adminPanel .chatProcessing {
+  align-items: center;
+}
+.adminPanel .chatInputRow,
+.adminPanel .queryRow {
+  align-items: end;
+}
+.adminPanel .messageInput {
+  padding: 11px 12px;
+}
+.adminPanel .policyQuery .messageInput {
+  min-height: min(5rem, var(--input-height));
+}
+.adminPanel .queryRow button,
+.adminPanel .chatInputRow button {
+  min-height: 48px;
+}
+.adminPanel .tableBadge,
+.adminPanel .temporalBadge,
+.adminPanel .sourceBadge {
+  white-space: normal;
+}
+.filterDrawer,
+.adminNav {
+  max-height: var(--visible-height);
+  overscroll-behavior: contain;
+}
+.filterDrawer {
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+body:has(.filterDrawer.isOpen) {
+  overflow: hidden;
+}
+.adminShell.isCollapsed .adminToggle {
+  position: absolute;
+}
+.adminPanel {
+  container: panel / inline-size;
+}
+@container panel (max-width: 640px) {
+  .reviewColumns,
+  .policyContextGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reviewDecision {
+    padding: 18px 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--municipal-line);
+  }
+  .reviewQueue {
+    max-height: max(9rem, 40dvh);
+    overflow-y: auto;
+    padding: 4px;
+  }
+  .recurrentPatternCard,
+  .candidateClusterCard {
+    padding: 12px;
+  }
+  .recurrentPatternHeader {
+    flex-wrap: wrap;
+  }
+  .sectionIntro,
+  .adminPanelHeader {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .panelActions,
+  .corpusStatus {
+    justify-content: flex-start;
+  }
+  .chatBubble {
+    width: 96%;
+  }
+  .detailActions > button,
+  .policyQuery > button {
+    width: 100%;
+  }
+}
+@container panel (max-width: 410px) {
+  .detailGrid div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .detailGrid dd {
+    text-align: left;
+  }
+  .detailContactCard,
+  .incidentDetail,
+  .reviewDecision details {
+    padding: 12px;
+  }
+  .insightRow {
+    flex-wrap: wrap;
+  }
+  .paginationControls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .paginationPage {
+    grid-column: 1/-1;
+    grid-row: 1;
+    text-align: center;
+  }
+  .paginationControls button {
+    padding-inline: 4px;
+  }
+  .questionExamples > button {
+    width: 100%;
+    border-radius: 14px;
+    text-align: left;
+  }
+}
+@media (max-width: 1024px) {
+  body:has(.adminShell.isOpen) {
+    overflow: hidden;
+  }
+  .adminShell .adminContent {
+    padding-inline: clamp(12px, 3vw, 32px);
+  }
+  .adminNav {
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .adminShell .adminToggle {
+    top: 20px;
+  }
+  .adminShell.isCollapsed .adminToggle {
+    left: clamp(12px, 3vw, 32px);
+  }
+  .adminPanel .internalBadgeField {
+    max-width: none;
+  }
+  .adminShell .adminSessionActions .ghostButton {
+    flex: 0 0 44px;
+  }
+  .adminShell .adminUserBadge {
+    min-width: 0;
+    font-size: 0.875rem;
+  }
+}
+@media (min-width: 701px) and (max-width: 1024px) {
+  .adminShell .adminTop {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .adminShell .adminTopActions {
+    margin-left: auto;
+  }
+  .adminCharts {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .adminCharts .adminCategoryRow {
+    gap: 8px;
+  }
+  .lineValue,
+  .lineLabel {
+    font-size: 23px;
+  }
+  .adminCharts .adminLineChart {
+    align-self: center;
+  }
+  .adminPanel .analyticsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adminShell .adminStat strong {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 480px) {
+  .authShell {
+    padding: 14px;
+  }
+  .authCard {
+    padding: 22px 18px;
+    gap: 12px;
+  }
+  .authCard h1 {
+    font-size: 1.6rem;
+  }
+  .adminShell .adminPanel {
+    padding: 14px 12px;
+    border-radius: 16px;
+  }
+  .adminShell .adminStat {
+    padding: 12px;
+  }
+  .adminShell .adminStat span {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .adminShell .filterDrawer {
+    padding: 20px 14px;
+    gap: 16px;
+    width: min(100%, 400px);
+  }
+  .incidentFiltersHeader {
+    flex-wrap: wrap;
+  }
+  .incidentFiltersActions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .incidentFiltersActions button {
+    margin-left: auto;
+  }
+  .adminPanel .questionExamples {
+    gap: 6px;
+  }
+  .adminPanel .agentQueryBox,
+  .adminPanel .policyQuery,
+  .adminPanel .chatPanel {
+    gap: 12px;
+    padding: 10px;
+  }
+  .adminPanel .chatMessages {
+    padding: 0;
+  }
+  .adminPanel .chatBubble {
+    padding: 10px;
+  }
+}
+@media (max-height: 500px) {
+  .adminNav {
+    gap: 8px;
+    padding-top: 8px;
+  }
+  .adminNavList {
+    gap: 2px;
+  }
+  .adminNavList button {
+    padding-block: 9px;
+  }
+  .adminNavList button:nth-child(5) {
+    margin-top: 4px;
+  }
+  .filterDrawer {
+    padding-block: 14px;
+    gap: 12px;
+  }
+  .chatTypingDots i {
+    width: 6px;
+    height: 6px;
+  }
+}
+.adminPanel textarea.messageInput {
+  resize: none;
+}
+.adminTopHeading h1:focus {
+  outline: none;
+}
+.adminNavList :focus-visible {
+  outline-offset: -3px;
+}
+.adminNavList .active:focus-visible {
+  outline-color: white;
+}
+
+/* Keep weekday labels readable instead of shrinking the SVG with the panel. */
+.weekBars {
+  display: none;
+}
+@container panel (max-width: 26rem) {
+  .adminLineChart svg {
+    display: none;
+  }
+  .weekBars {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .weekBars li {
+    display: grid;
+    align-items: center;
+    gap: 12px;
+    grid-template-columns: 3em 1fr auto;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .weekBars time {
+    text-transform: capitalize;
+  }
+  .weekBars .adminCategoryFill {
+    display: block;
+  }
+}
+.adminContent {
+  container: workspace / inline-size;
+}
+@container workspace (max-width: 18rem) {
+  .adminShell .adminStats,
+  .adminShell .adminTopActions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adminShell .adminSessionActions {
+    grid-column: 1;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .adminShell .adminUserBadge {
+    border-radius: 0;
+  }
+  .adminShell .adminStat {
+    gap: 6px;
+  }
+  .adminShell .filterLauncher {
+    justify-content: center;
+  }
+  .recordList tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .recordList td:nth-child(even) {
+    text-align: left;
+  }
+}

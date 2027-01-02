@@ -7,14 +7,16 @@ from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import IntakeSession
+from app.models import ComplaintSubmission, IntakeSession
 from app.schemas import (
+    CitizenReceiptResponse,
     ComplaintSubmissionResponse,
     IntakeMessageRequest,
     IntakeSessionCreateRequest,
     IntakeSessionCreateResponse,
     IntakeSessionResponse,
     IntakeSubmissionRequest,
+    ManualIntakeRequest,
 )
 from app.services.intake import (
     EMERGENCY_NOTICE,
@@ -50,6 +52,49 @@ def require_citizen_session(
 
 
 CitizenSession = Annotated[None, Depends(require_citizen_session)]
+
+
+@router.patch("/sessions/{session_id}/mode", response_model=IntakeSessionResponse)
+def change_mode(
+    session_id: str, payload: IntakeSessionCreateRequest, db: DbSession, _session: CitizenSession
+):
+    try:
+        return IntakeService(db).change_mode(session_id, payload.registration_mode)
+    except IncompleteIntakeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.put("/sessions/{session_id}/manual", response_model=IntakeSessionResponse)
+def prepare_manual(
+    session_id: str, payload: ManualIntakeRequest, db: DbSession, _session: CitizenSession
+):
+    try:
+        return IntakeService(db).prepare_manual(session_id, payload)
+    except IncompleteIntakeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/sessions/{session_id}/receipt", response_model=CitizenReceiptResponse)
+def receipt(session_id: str, db: DbSession, _session: CitizenSession):
+    session = db.get(IntakeSession, session_id)
+    incident = (
+        db.get(ComplaintSubmission, session.submitted_incident_id)
+        if session and session.submitted_incident_id is not None
+        else None
+    )
+    if incident is None:
+        raise HTTPException(status_code=404, detail="Comprobante no disponible.")
+    return CitizenReceiptResponse(
+        id=incident.id,
+        created_at=(
+            incident.created_at.replace(tzinfo=UTC)
+            if incident.created_at.tzinfo is None
+            else incident.created_at
+        ),
+        registration_mode=session.registration_mode,
+        summary=incident.ai_extracted_data.get("descripcion_detallada") or "",
+        requires_human_review=incident.requires_human_review,
+    )
 
 
 @router.post("/sessions", response_model=IntakeSessionCreateResponse, status_code=201)

@@ -24,6 +24,7 @@ from app.schemas import (
     IntakeSessionResponse,
     IntakeSubmissionRequest,
     InternalIntakeSubmissionRequest,
+    ManualIntakeRequest,
     RegistrationMode,
 )
 from app.services.incidents import IncidentService
@@ -58,8 +59,14 @@ class IntakeService:
         process_semantic: bool = True,
     ):
         self.db = db
-        self.provider = provider or get_intake_provider()
+        self._provider = provider
         self.process_semantic = process_semantic
+
+    @property
+    def provider(self) -> IntakeProvider:
+        if self._provider is None:
+            self._provider = get_intake_provider()
+        return self._provider
 
     def start(
         self,
@@ -80,7 +87,7 @@ class IntakeService:
             messages=[{"role": "assistant", "content": INITIAL_MESSAGE}],
             extracted_data=ComplaintExtractedData().model_dump(),
             prompt_version=PROMPT_VERSION,
-            model_name=self.provider.model_name,
+            model_name=self._provider.model_name if self._provider else None,
         )
         self.db.add(session)
         self.db.commit()
@@ -92,6 +99,57 @@ class IntakeService:
         if session is None:
             raise IntakeSessionNotFoundError(session_id)
         return session
+
+    def editable(self, session_id: str) -> IntakeSession:
+        session = self.db.scalar(
+            select(IntakeSession)
+            .where(IntakeSession.id == session_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if session is None:
+            raise IntakeSessionNotFoundError(session_id)
+        if session.submitted_at is not None:
+            raise IncompleteIntakeError("La sesión ya fue enviada.")
+        return session
+
+    def change_mode(self, session_id: str, mode: RegistrationMode) -> IntakeSessionResponse:
+        session = self.editable(session_id)
+        session.registration_mode = mode
+        self.db.commit()
+        return self.to_response(session)
+
+    def prepare_manual(
+        self, session_id: str, payload: ManualIntakeRequest
+    ) -> IntakeSessionResponse:
+        session = self.editable(session_id)
+        data = reconcile_field_states(
+            ComplaintExtractedData(
+                descripcion_detallada=payload.description,
+                distrito=payload.district,
+                direccion_exacta=payload.address,
+                fecha_hora_aproximada=payload.occurred or None,
+            )
+        )
+        # Manual input is unverified data, never client-supplied AI analysis or provenance.
+        session.extracted_data = {
+            **data.model_dump(),
+            "_workflow": {
+                "manual_entry": True,
+                "requires_human_review": True,
+                "review_reason": (
+                    "Reporte sin asistente; verificar los hechos y datos proporcionados."
+                ),
+                "completion_reason": "user_finished",
+                "unresolved_fields": unresolved_fields(data),
+            },
+        }
+        session.summary_text = payload.description
+        session.prompt_version = "manual-intake-v1"
+        session.is_complete = True
+        session.model_name = None
+        self.db.commit()
+        return self.to_response(session)
 
     def add_user_message(self, session_id: str, content: str) -> IntakeSessionResponse:
         session = self.db.scalar(
@@ -290,6 +348,7 @@ class IntakeService:
                 "session_id": session.id,
                 "registration_mode": session.registration_mode,
                 "anonymous": is_anonymous,
+                "manual_entry": bool(workflow.get("manual_entry")),
                 "confidence_by_field": (
                     response.extracted_data.confidence_by_field.model_dump(exclude_none=True)
                 ),
@@ -312,7 +371,8 @@ class IntakeService:
         session.submitted_at = datetime.now(UTC)
         incident = IncidentService(self.db).create(
             incident_payload,
-            process_semantic=self.process_semantic,
+            process_semantic=self.process_semantic and not workflow.get("manual_entry"),
+            process_assessment=not workflow.get("manual_entry"),
         )
         session.submitted_incident_id = incident.id
         self.db.commit()
@@ -340,4 +400,6 @@ class IntakeService:
             model_name=session.model_name,
             prompt_version=session.prompt_version,
             trace_id=session.last_trace_id,
+            submitted=session.submitted_at is not None,
+            manual_entry=bool(workflow.get("manual_entry")),
         )

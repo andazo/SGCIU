@@ -257,6 +257,23 @@ class IntakeSessionCreateRequest(StrictModel):
     registration_mode: RegistrationMode = "complete"
 
 
+class ManualIntakeRequest(StrictModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    description: str = Field(min_length=10, max_length=8_000)
+    district: Distrito
+    address: str = Field(min_length=5, max_length=500)
+    occurred: str = Field(default="", max_length=200)
+
+
+class CitizenReceiptResponse(StrictModel):
+    id: int
+    created_at: datetime
+    registration_mode: RegistrationMode
+    summary: str
+    requires_human_review: bool
+
+
 class IntakeSessionCreateResponse(StrictModel):
     session_id: str
     access_token: str | None = None
@@ -292,6 +309,8 @@ class IntakeSessionResponse(StrictModel):
     model_name: str | None
     prompt_version: str
     trace_id: str | None = None
+    submitted: bool = False
+    manual_entry: bool = False
 
 
 class ComplaintSubmissionCreate(BaseModel):
@@ -673,12 +692,13 @@ class LegalIndexingRequest(StrictModel):
 
 
 class ResolveReviewRequest(StrictModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     notes: str = Field(min_length=3, max_length=2_000)
+    expected_status: ReviewStatus | None = None
 
 
-class WorkflowTransitionRequest(StrictModel):
+class WorkflowTransitionRequest(ResolveReviewRequest):
     action: Literal["start", "resolve", "dismiss", "escalate"]
-    notes: str = Field(min_length=3, max_length=2_000)
 
 
 class ReviewAssessmentResponse(StrictModel):
