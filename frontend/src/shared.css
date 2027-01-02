@@ -1,0 +1,171 @@
+:root {
+  color: var(--municipal-text);
+  background: var(--municipal-page);
+  font-family:
+    "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--municipal-selection); color: var(--municipal-ink); }
+
+:focus-visible { outline: 3px solid var(--municipal-green); outline-offset: 4px; }
+
+input, textarea { caret-color: var(--municipal-green); }
+
+html { scrollbar-color: var(--municipal-scrollbar) var(--municipal-ground); }
+
+button, a, summary { touch-action: manipulation; }
+
+button { min-height: 44px; }
+
+summary { cursor: pointer; padding-block: 12px; font-weight: 650; }
+
+button:disabled { cursor: not-allowed; }
+
+input, select, textarea { font-size: 1rem; }
+
+p, dd, li, button { overflow-wrap: anywhere; }
+
+.skipLink { position: fixed; top: -100px; left: 16px; z-index: 100; background: white; color: var(--municipal-ink); padding: 12px; }
+
+.skipLink:focus { top: 12px; }
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--municipal-page-wash), var(--municipal-page);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  color: var(--municipal-accent-hover);
+  font-size: clamp(2rem, 5vw, 3.3rem);
+  line-height: 1.05;
+}
+
+h2 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field > span {
+  color: var(--municipal-accent-hover);
+  font-weight: 700;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--municipal-control-border);
+  border-radius: 12px;
+  background: var(--municipal-on-accent);
+  color: var(--municipal-text);
+  outline: none;
+}
+
+input,
+select {
+  height: 44px;
+  padding: 0 12px;
+}
+
+textarea {
+  min-height: 112px;
+  resize: vertical;
+  padding: 12px;
+  line-height: 1.45;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--municipal-green);
+  outline: 2px solid var(--municipal-green);
+  outline-offset: 2px;
+}
+
+button {
+  min-height: 44px;
+  border: 1px solid var(--municipal-green);
+  border-radius: 12px;
+  background: var(--municipal-green);
+  color: var(--municipal-on-accent);
+  cursor: pointer;
+  font-weight: 650;
+  padding: 0 18px;
+}
+
+button:hover {
+  background: var(--municipal-accent-hover);
+}
+
+button:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.primaryButton,
+.secondaryButton,
+.ghostButton {
+  min-height: 40px;
+  border-radius: 8px;
+  padding: 0 13px;
+}
+
+.secondaryButton {
+  border: 1px solid var(--municipal-green);
+  background: var(--municipal-soft);
+  color: var(--municipal-accent-hover);
+}
+
+.secondaryButton:hover {
+  background: var(--municipal-soft-hover);
+}
+
+.ghostButton {
+  border: 1px solid var(--municipal-line);
+  background: transparent;
+  color: var(--municipal-muted);
+}
+
+.ghostButton:hover {
+  background: var(--municipal-soft);
+  color: var(--municipal-accent-hover);
+}
+
+.portalLoading { max-width: 50rem; margin: 12vh auto; padding: 1.5rem; line-height: 1.6; }
+.portalLoading h1 { font-size: 1.5rem; margin-bottom: 1rem; }
+
+h1, h2, h3 { font-family: "Manrope Variable", sans-serif; letter-spacing: -.03em; }
+:root { --panel-shadow: 0 3px 5px #153a2903, 0 12px 38px #153a2909; }
+button, .primaryButton, .secondaryButton, .ghostButton { border-radius: 12px; min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  button, input, textarea, select { transition: background-color .18s, border-color .18s, box-shadow .18s; }
+  button:active:not(:disabled) { opacity: .8; }
+}
