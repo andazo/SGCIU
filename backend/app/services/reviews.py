@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import re
+import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime
 
@@ -14,7 +15,13 @@ from app.ai.incident_assessment import (
     IncidentAssessmentProvider,
     get_incident_assessment_provider,
 )
-from app.models import AssistantFeedback, ComplaintSubmission, HumanReview, IncidentHighlight
+from app.models import (
+    AssistantFeedback,
+    AuditEvent,
+    ComplaintSubmission,
+    HumanReview,
+    IncidentHighlight,
+)
 from app.schemas import ComplaintExtractedData
 
 logger = logging.getLogger(__name__)
@@ -25,6 +32,10 @@ class ReviewNotFoundError(LookupError):
 
 
 class HighlightNotFoundError(LookupError):
+    pass
+
+
+class ReviewConflictError(ValueError):
     pass
 
 
@@ -139,13 +150,9 @@ class ReviewService:
         }
         if quality.required or initial_quality_reason:
             reason = quality_reason
-            recommended_actions = [
-                action.model_dump() for action in quality.recommended_actions
-            ]
+            recommended_actions = [action.model_dump() for action in quality.recommended_actions]
             contact_available = self._contact_available(incident)
-            expected_code = (
-                "contact_citizen" if contact_available else "dismiss_if_unrecoverable"
-            )
+            expected_code = "contact_citizen" if contact_available else "dismiss_if_unrecoverable"
             if not any(action["code"] == expected_code for action in recommended_actions):
                 recommended_actions.append(
                     {
@@ -272,13 +279,29 @@ class ReviewService:
         self.db.flush()
         return highlight
 
-    def resolve(self, review_id: int, notes: str) -> HumanReview:
-        return self.transition_review(review_id, "resolve", notes)
+    def resolve(self, review_id: int, notes: str, **context) -> HumanReview:
+        return self.transition_review(review_id, "resolve", notes, **context)
 
-    def transition_review(self, review_id: int, action: str, notes: str) -> HumanReview:
-        review = self.db.get(HumanReview, review_id)
+    def transition_review(
+        self,
+        review_id: int,
+        action: str,
+        notes: str,
+        *,
+        expected_status: str | None = None,
+        actor_id: int | None = None,
+    ) -> HumanReview:
+        review = self.db.scalar(
+            select(HumanReview)
+            .where(HumanReview.id == review_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
         if review is None:
             raise ReviewNotFoundError(review_id)
+        previous_status = review.status
+        if expected_status is not None and review.status != expected_status:
+            raise ReviewConflictError("La revisión cambió. Actualice antes de decidir.")
         statuses = {
             "start": "in_review",
             "resolve": "resolved",
@@ -309,6 +332,9 @@ class ReviewService:
             incident.status = "reviewed"
         else:
             incident.status = "under_review"
+        self._audit_decision(
+            "review", review.id, incident.id, previous_status, review.status, notes, actor_id
+        )
         self.db.commit()
         self.db.refresh(review)
         return review
@@ -318,10 +344,21 @@ class ReviewService:
         highlight_id: int,
         action: str,
         notes: str,
+        *,
+        expected_status: str | None = None,
+        actor_id: int | None = None,
     ) -> IncidentHighlight:
-        highlight = self.db.get(IncidentHighlight, highlight_id)
+        highlight = self.db.scalar(
+            select(IncidentHighlight)
+            .where(IncidentHighlight.id == highlight_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
         if highlight is None:
             raise HighlightNotFoundError(highlight_id)
+        previous_status = highlight.status
+        if expected_status is not None and highlight.status != expected_status:
+            raise ReviewConflictError("El resaltado cambió. Actualice antes de decidir.")
         statuses = {
             "start": "in_review",
             "resolve": "resolved",
@@ -332,9 +369,45 @@ class ReviewService:
         highlight.status = statuses[action]
         highlight.resolution_notes = notes
         highlight.resolved_at = datetime.now(UTC) if action == "resolve" else None
+        self._audit_decision(
+            "highlight",
+            highlight.id,
+            highlight.incident_id,
+            previous_status,
+            highlight.status,
+            notes,
+            actor_id,
+        )
         self.db.commit()
         self.db.refresh(highlight)
         return highlight
+
+    def _audit_decision(
+        self,
+        kind: str,
+        resource_id: int,
+        incident_id: int,
+        previous: str,
+        current: str,
+        notes: str,
+        actor_id: int | None,
+    ):
+        self.db.add(
+            AuditEvent(
+                trace_id=str(uuid.uuid4()),
+                actor_role="institutional" if actor_id is not None else "development",
+                action=f"{kind}:transition",
+                resource_type=kind,
+                resource_id=str(resource_id),
+                details={
+                    "actor_user_id": actor_id,
+                    "incident_id": incident_id,
+                    "previous_status": previous,
+                    "status": current,
+                    "notes": notes,
+                },
+            )
+        )
 
     @staticmethod
     def _contact_available(incident: ComplaintSubmission) -> bool:
