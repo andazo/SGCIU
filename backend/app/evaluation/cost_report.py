@@ -114,7 +114,7 @@ def build_cost_report(
 def render_text(report: dict[str, Any]) -> str:
     rows = [
         f"Escenario SGCIU {report['scenario_version']} (USD, revisado {report['reviewed_at']})",
-        f"Tarifas válidas hasta: {report['pricing_valid_until']}",
+        f"Revisar tarifas a más tardar el {report['pricing_valid_until']}",
         "",
         "IA mensual:",
     ]
@@ -146,7 +146,7 @@ def main() -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Retorna un código no cero cuando se supera el umbral mensual.",
+        help="Falla si se supera el umbral mensual o vence la revisión de tarifas.",
     )
     args = parser.parse_args()
     report = build_cost_report(load_cost_scenario(args.scenario))

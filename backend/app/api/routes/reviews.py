@@ -14,7 +14,12 @@ from app.schemas import (
     ReviewAssessmentResponse,
     WorkflowTransitionRequest,
 )
-from app.services.reviews import HighlightNotFoundError, ReviewNotFoundError, ReviewService
+from app.services.reviews import (
+    HighlightNotFoundError,
+    ReviewConflictError,
+    ReviewNotFoundError,
+    ReviewService,
+)
 
 router = APIRouter(prefix="/reviews", tags=["human-review"])
 DbSession = Annotated[Session, Depends(get_db)]
@@ -65,7 +70,11 @@ def transition_highlight(
             highlight_id,
             payload.action,
             payload.notes,
+            expected_status=payload.expected_status,
+            actor_id=_actor.id if _actor else None,
         )
+    except ReviewConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except HighlightNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Resaltado no encontrado.") from exc
 
@@ -78,7 +87,14 @@ def resolve_review(
     _actor: AdminRole,
 ):
     try:
-        return ReviewService(db).resolve(review_id, payload.notes)
+        return ReviewService(db).resolve(
+            review_id,
+            payload.notes,
+            expected_status=payload.expected_status,
+            actor_id=_actor.id if _actor else None,
+        )
+    except ReviewConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ReviewNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Revisión no encontrada.") from exc
 
@@ -91,7 +107,15 @@ def transition_review(
     _actor: AdminRole,
 ):
     try:
-        return ReviewService(db).transition_review(review_id, payload.action, payload.notes)
+        return ReviewService(db).transition_review(
+            review_id,
+            payload.action,
+            payload.notes,
+            expected_status=payload.expected_status,
+            actor_id=_actor.id if _actor else None,
+        )
+    except ReviewConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ReviewNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Revisión no encontrada.") from exc
 

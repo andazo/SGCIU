@@ -1,5 +1,5 @@
 from dataclasses import replace
-from datetime import date
+from datetime import date, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -113,7 +113,7 @@ def test_cost_estimates_use_model_catalog_when_overrides_are_zero():
 
     assert estimate_llm_cost(
         1_000_000, 100_000, settings, model_name="gpt-5.6"
-    ) == 6.0
+    ) == 8.0
     assert estimate_llm_cost(
         1_000_000, 100_000, settings, model_name="gpt-5.4-mini"
     ) == 1.2
@@ -146,18 +146,25 @@ def test_cost_estimates_price_cached_input_and_reject_invalid_usage():
 
 
 def test_versioned_cost_scenario_remains_below_warning_budget():
-    report = build_cost_report(load_cost_scenario(), as_of=date(2026, 9, 6))
+    report = build_cost_report(load_cost_scenario(), as_of=date(2027, 1, 2))
 
-    assert report["scenario_version"] == "1.0.0"
+    assert report["scenario_version"] == "1.1.0"
     assert report["pricing_is_current"] is True
     assert report["totals"] == {
-        "monthly_ai_usd": 15.9002,
+        "monthly_ai_usd": 20.9002,
         "monthly_infrastructure_usd": 29.05,
-        "monthly_estimate_usd": 44.9502,
+        "monthly_estimate_usd": 49.9502,
         "one_time_ai_usd": 0.3315,
         "monthly_warning_usd": 75.0,
         "within_warning_budget": True,
     }
+
+
+def test_cost_review_expires_after_the_last_valid_day():
+    scenario = load_cost_scenario()
+    deadline = date.fromisoformat(scenario["pricing_valid_until"])
+    assert build_cost_report(scenario, as_of=deadline)["pricing_is_current"]
+    assert not build_cost_report(scenario, as_of=deadline + timedelta(days=1))["pricing_is_current"]
 
 
 def test_legacy_postgres_url_uses_the_installed_psycopg_driver():

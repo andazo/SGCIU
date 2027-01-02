@@ -1,0 +1,74 @@
+.citizenPortal a { color: var(--municipal-green); text-underline-offset: 4px; }.citizenPortal .privacyHint { font-size: .875rem; line-height: 1.65; color: var(--municipal-muted); }.citizenWork { min-width: 0; background: var(--municipal-paper); padding: 32px; border: 1px solid var(--municipal-line); border-radius: 12px; }.citizenWork h2 { font-size: 1.55rem; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 12px; }.citizenWork h2[tabindex="-1"]:focus, .citizenReceipt h1[tabindex="-1"]:focus { outline: none; }
+.citizenWork p { line-height: 1.65; }
+.citizenWork > p, .citizenWork form > p { color: var(--municipal-muted); }
+
+.reportMode { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--municipal-line); padding-bottom: 16px; margin-bottom: 28px; font-size: .875rem; }
+.reportMode > span { font-weight: 700; }
+.reportMode .ghostButton { padding: 8px 10px; font-size: .875rem; }
+.citizenNotice, .citizenError { background: var(--municipal-soft); padding: 16px; border-radius: 8px; margin-bottom: 20px; line-height: 1.65; }
+.citizenError { background: var(--municipal-danger-surface); color: var(--municipal-danger); }
+.citizenError p:last-child { margin-bottom: 0; }
+.citizenTranscript { max-height: 390px; overflow-y: auto; padding: 6px 12px 6px 0; overscroll-behavior: contain; scrollbar-width: thin; display: grid; gap: 20px; }
+.citizenMessage { max-width: 100%; }
+.citizenMessage > strong { font-size: .875rem; }
+.citizenMessage p { margin-top: 7px; margin-bottom: 0; white-space: pre-wrap; }
+.citizenMessage.user { padding: 16px; background: var(--municipal-soft); border-radius: 10px; }
+.citizenCompose { border-top: 1px solid var(--municipal-line); margin-top: 24px; padding-top: 22px; }
+.citizenCompose textarea { margin-top: 4px; }
+.composeActions { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-top: 12px; }
+.composeActions small { font-size: .875rem; line-height: 1.55; color: var(--municipal-muted); max-width: 30ch; }
+.manualSwitch { margin-top: 16px; text-align: left; }
+.manualReport { display: grid; gap: 18px; }
+.manualReport .citizenNotice { margin-bottom: 2px; }
+.citizenSummary { margin: 24px 0; }
+.citizenSummary > div { border-bottom: 1px solid var(--municipal-line); padding-block: 16px; }
+.citizenSummary dt, .receiptMeta dt { font-size: .875rem; color: var(--municipal-muted); margin-bottom: 6px; }
+.citizenSummary dd, .receiptMeta dd { margin: 0; line-height: 1.65; white-space: pre-wrap; }
+.citizenContact, .citizenConsent { border: 0; padding: 0; margin: 36px 0 24px; min-width: 0; display: grid; gap: 18px; }
+.citizenContact legend, .citizenConsent legend { font-size: 1.125rem; font-weight: 700; padding: 0; margin-bottom: 14px; }
+.citizenContact p { font-size: .9375rem; color: var(--municipal-muted); margin: 0; }
+.citizenConsent label { display: flex; gap: 12px; align-items: flex-start; line-height: 1.6; padding-block: 4px; }
+.citizenConsent input { width: 22px; height: 22px; margin-top: 2px; flex: 0 0 22px; accent-color: var(--municipal-green); }
+.citizenFooter { display: flex; justify-content: space-between; gap: 24px; padding: 24px 0 40px; border-top: 1px solid var(--municipal-line); font-size: .875rem; color: var(--municipal-muted); line-height: 1.6; }
+.citizenFooter span:last-child { max-width: 55ch; }
+.citizenReceipt { max-width: 720px; margin: 50px auto 72px; }
+.citizenReceipt h1 { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.15; margin-block: 20px 16px; letter-spacing: -.025em; }
+.citizenReceipt h2 { margin-top: 28px; }
+.citizenReceipt p { line-height: 1.7; }
+.receiptMark { width: 58px; height: 58px; display: grid; place-items: center; background: var(--municipal-soft); border-radius: 50%; color: var(--municipal-green); }
+.receiptMark svg { width: 38px; height: 38px; }
+.receiptMeta { display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px; padding-block: 24px; border-block: 1px solid var(--municipal-line); margin-block: 28px; }
+.receiptSummary { white-space: pre-wrap; overflow-wrap: anywhere; }
+.receiptNext { border-block: 1px solid var(--municipal-line); padding-bottom: 8px; margin-block: 28px; }
+.citizenButtonRow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+@media (max-width: 900px) {
+
+  .citizenWork { padding: 24px; }
+}
+@media (max-width: 640px) {
+
+  .citizenWork { padding: 24px 18px; }
+  .citizenWork h2 { font-size: 1.35rem; }
+
+  .reportMode { flex-wrap: wrap; gap: 4px; }
+  .reportMode .ghostButton { padding-inline: 0; }
+  .composeActions { flex-direction: column; align-items: stretch; }
+  .composeActions small { max-width: none; }
+  .citizenTranscript { max-height: 340px; }
+  .citizenFooter { display: grid; gap: 10px; }
+  .receiptMeta { grid-template-columns: 1fr; gap: 20px; }
+  .citizenButtonRow { align-items: stretch; flex-direction: column; }
+  .citizenReceipt { margin-block: 32px 48px; }
+}
+
+.citizenEmergencyNotice {
+  margin: 0 0 18px;
+  border: 1px solid var(--municipal-warning);
+  border-radius: 8px;
+  background: var(--municipal-warning-surface);
+  color: var(--municipal-warning-ink);
+  font-weight: 700;
+  line-height: 1.45;
+  padding: 12px 14px;
+}

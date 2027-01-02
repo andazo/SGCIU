@@ -2,22 +2,22 @@
 
 ## Resultado de referencia
 
-El escenario `backend/evaluation/cost_scenario.json`, revisado el 6 de septiembre de 2026,
-estima **USD 44,95 mensuales** y **USD 0,33** una sola vez para indexar inicialmente el
+El escenario `backend/evaluation/cost_scenario.json`, revisado el 2 de enero de 2027,
+estima **USD 49,95 mensuales** y **USD 0,33** una sola vez para indexar inicialmente el
 corpus legal. No es una factura: combina recursos GCP realmente desplegados con una carga
 mensual explícita y editable.
 
 | Componente | Estimación mensual |
 | --- | ---: |
-| IA generativa y embeddings | USD 15,90 |
+| IA generativa y embeddings | USD 20,90 |
 | Cloud SQL `db-g1-small` | USD 25,55 |
 | Cloud SQL, 20 GiB SSD | USD 3,40 |
 | Artifact Registry, 1,5 GiB asumidos | USD 0,10 |
 | Cloud Run bajo la carga inicial y su free tier | USD 0,00 |
 | Cloud Logging bajo 50 GiB/mes | USD 0,00 |
-| **Total** | **USD 44,95** |
+| **Total** | **USD 49,95** |
 
-El intervalo prudente para planificación es **USD 45–55/mes**. El extremo superior cubre
+El intervalo prudente para planificación es **USD 50–60/mes**. El extremo superior cubre
 variaciones de tokens, almacenamiento de backups, imágenes acumuladas, red e impuestos que
 no pueden conocerse con exactitud sin datos de facturación de un mes completo.
 
@@ -35,7 +35,7 @@ un valor positivo. Esto evita volver a registrar coste cero por omisión.
 
 Fuentes oficiales consultadas:
 
-- [Precios de la API de OpenAI](https://openai.com/api/pricing/).
+- [Precios de la API de OpenAI](https://developers.openai.com/api/docs/pricing/).
 - [Precios de Cloud Run](https://cloud.google.com/run/pricing): 180.000 vCPU-s, 360.000
   GiB-s y dos millones de solicitudes gratis al mes con facturación por solicitud en
   `us-central1`.
@@ -46,8 +46,10 @@ Fuentes oficiales consultadas:
 - [Precios de Google Cloud Observability](https://cloud.google.com/products/observability/pricing):
   primeros 50 GiB de logs por proyecto y mes sin coste; después USD 0,50/GiB.
 
-La tarifa de GPT-5.6 Sol usada es promocional y OpenAI indica que se mantiene al menos hasta
-el 21 de noviembre de 2026. Debe revisarse antes de esa fecha o al cambiar cualquier modelo.
+El escenario 1.1.0 usa la [tarifa de GPT-5.6 Sol](https://developers.openai.com/api/docs/models/gpt-5.6-sol)
+de USD 5 por millón de tokens de entrada, USD 0,50 con caché y USD 30 de salida.
+El 2 de abril de 2027 es la fecha interna de revisión a 90 días. Los proveedores pueden
+cambiar sus precios antes de esa fecha.
 
 ## Reproducir y ajustar
 
@@ -57,7 +59,7 @@ cd backend
 PYTHONPATH=. .venv/bin/python -m app.evaluation.cost_report --json
 ```
 
-El primer comando falla si la proyección supera el umbral versionado de USD 75. Para simular
+El primer comando falla si la proyección supera los USD 75 o vence la revisión de tarifas. Para simular
 otro volumen, cambie únicamente cantidades y tokens del JSON, ejecute la prueba y registre el
 cambio en Git. En producción, `/metrics` y Cloud Logging acumulan tokens y coste por
 `feature` y `model`, por lo que después de un mes se deben reemplazar los supuestos por los
